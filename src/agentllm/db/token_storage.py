@@ -9,7 +9,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from google.oauth2.credentials import Credentials
 from loguru import logger
 from sqlalchemy import (
     Column,
@@ -25,6 +24,7 @@ from sqlalchemy.orm import declarative_base, scoped_session, sessionmaker
 
 if TYPE_CHECKING:
     from agno.db.sqlite import SqliteDb
+    from google.oauth2.credentials import Credentials
 
 Base = declarative_base()
 
@@ -244,7 +244,7 @@ class TokenStorage:
     def upsert_gdrive_token(
         self,
         user_id: str,
-        credentials: Credentials,
+        credentials: "Credentials",
     ) -> bool:
         """Store or update Google Drive OAuth credentials for a user.
 
@@ -255,6 +255,9 @@ class TokenStorage:
         Returns:
             True if successful, False otherwise
         """
+        # Lazy import to avoid requiring google-auth for all use cases
+        from google.oauth2.credentials import Credentials  # noqa: F811
+
         try:
             with self.Session() as sess:
                 # Serialize scopes as JSON
@@ -296,7 +299,7 @@ class TokenStorage:
             logger.error(f"Error upserting Google Drive token for user {user_id}: {e}")
             return False
 
-    def get_gdrive_credentials(self, user_id: str) -> Credentials | None:
+    def get_gdrive_credentials(self, user_id: str) -> "Credentials | None":
         """Retrieve Google Drive OAuth credentials for a user.
 
         Args:
@@ -305,6 +308,9 @@ class TokenStorage:
         Returns:
             Google OAuth2 Credentials object, or None if not found
         """
+        # Lazy import to avoid requiring google-auth for all use cases
+        from google.oauth2.credentials import Credentials  # noqa: F811
+
         try:
             with self.Session() as sess:
                 token_record = sess.query(GoogleDriveToken).filter_by(user_id=user_id).first()
