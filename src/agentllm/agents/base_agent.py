@@ -14,7 +14,6 @@ from agno.agent import (
     ToolCallStartedEvent,
 )
 from agno.db.sqlite import SqliteDb
-from agno.models.google import Gemini
 from loguru import logger
 
 from agentllm.agents.toolkit_configs.base import BaseToolkitConfig
@@ -507,6 +506,9 @@ class BaseAgentWrapper(ABC):
             Configured Agent instance
         """
         logger.debug("Creating Agno Agent instance...")
+
+        # Lazy import to avoid requiring google-genai for all use cases
+        from agno.models.google import Gemini
 
         agent = Agent(
             name=self._get_agent_name(),
